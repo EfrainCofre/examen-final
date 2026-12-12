@@ -12,6 +12,15 @@ public class Conexion {
     public static Connection getConexion() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
+    public static void cerrarConexion(Connection conn) {
+        try {
+            if (conn != null && !conn.isClosed()) {
+                conn.close();
+            }
+        } catch (SQLException e) {
+            System.out.println("Error al cerrar conexión: " + e.getMessage());
+        }
+    }
 
     public static void main(String[] args) {
         try (Connection conn = getConexion()) {
