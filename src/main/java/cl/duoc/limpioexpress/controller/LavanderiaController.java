@@ -21,30 +21,39 @@ import java.util.Optional;
 public class LavanderiaController {
 
     // Controles ventana principal
-    @FXML private TextField txtCodigo;
-    @FXML private ComboBox<Cliente> cmbCliente;
-    @FXML private TextField txtDescripcion;
-    @FXML private ComboBox<String> cmbTipoServicio;
-    @FXML private VBox boxPorKilo;
-    @FXML private TextField txtKilos;
-    @FXML private VBox boxEnSeco;
-    @FXML private TextField txtPrendas;
-    @FXML private CheckBox chkDelicada;
+    @FXML private Label LabelLimpioExpressGestionDeLavanderia;
+    @FXML private Button ButtonNuevoCliente;
+    @FXML private Label LabelNuevaOrdenDeLavado;
+    @FXML private TextField TextFieldCodigo;
+    @FXML private ComboBox<Cliente> ComboBoxCliente;
+    @FXML private TextField TextFieldDescripcion;
+    @FXML private ComboBox<String> ComboBoxTipoDeServicio;
+    @FXML private VBox VBoxPorKilo;
+    @FXML private TextField TextFieldPeso;
+    @FXML private VBox VBoxEnSeco;
+    @FXML private TextField TextFieldCantidadDePrendas;
+    @FXML private CheckBox CheckBoxPrendaDelicada;
+    @FXML private Button ButtonRegistrarLavado;
 
-    @FXML private TextField txtBuscar;
-    @FXML private TableView<Lavado> tblLavados;
-    @FXML private TableColumn<Lavado, String> colCodigo;
-    @FXML private TableColumn<Lavado, String> colCliente;
-    @FXML private TableColumn<Lavado, String> colTipo;
-    @FXML private TableColumn<Lavado, String> colDescripcion;
-    @FXML private TableColumn<Lavado, String> colEstado;
-    @FXML private TableColumn<Lavado, Number> colTotal;
+    @FXML private TextField TextFieldBuscar;
+    @FXML private TableView<Lavado> TableViewLavados;
+    @FXML private TableColumn<Lavado, String> TableColumnCodigo;
+    @FXML private TableColumn<Lavado, String> TableColumnCliente;
+    @FXML private TableColumn<Lavado, String> TableColumnServicio;
+    @FXML private TableColumn<Lavado, String> TableColumnDescripcion;
+    @FXML private TableColumn<Lavado, String> TableColumnEstado;
+    @FXML private TableColumn<Lavado, Number> TableColumnTotal;
+    @FXML private Button ButtonAvanzarEstado;
+    @FXML private Button ButtonEliminarSeleccionado;
 
     // Controles ventana modal de Cliente (definida en lavanderia-view.fxml)
-    @FXML private VBox modalClientePane;
-    @FXML private TextField txtModalRut;
-    @FXML private TextField txtModalNombre;
-    @FXML private TextField txtModalTelefono;
+    @FXML private VBox VBoxModalCliente;
+    @FXML private Label LabelRegistrarNuevoCliente;
+    @FXML private TextField TextFieldModalRut;
+    @FXML private TextField TextFieldModalNombre;
+    @FXML private TextField TextFieldModalTelefono;
+    @FXML private Button ButtonCancelarModal;
+    @FXML private Button ButtonGuardarClienteModal;
     private Stage modalStage;
 
     private final LavanderiaRepository repository;
@@ -57,20 +66,20 @@ public class LavanderiaController {
 
     @FXML
     public void initialize() {
-        cmbTipoServicio.setItems(FXCollections.observableArrayList("Por Kilo", "En Seco"));
-        cmbTipoServicio.getSelectionModel().selectFirst();
+        ComboBoxTipoDeServicio.setItems(FXCollections.observableArrayList("Por Kilo", "En Seco"));
+        ComboBoxTipoDeServicio.getSelectionModel().selectFirst();
 
-        colCodigo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodigo()));
-        colCliente.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCliente().getNombre()));
-        colTipo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipoServicio()));
-        colDescripcion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDescripcion()));
-        colEstado.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEstado()));
-        colTotal.setCellValueFactory(c -> new SimpleDoubleProperty(c.getValue().calcularTotal()));
+        TableColumnCodigo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodigo()));
+        TableColumnCliente.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCliente().getNombre()));
+        TableColumnServicio.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipoServicio()));
+        TableColumnDescripcion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDescripcion()));
+        TableColumnEstado.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEstado()));
+        TableColumnTotal.setCellValueFactory(c -> new SimpleDoubleProperty(c.getValue().calcularTotal()));
 
         listaFiltrada = new FilteredList<>(listaMaestra, p -> true);
-        tblLavados.setItems(listaFiltrada);
+        TableViewLavados.setItems(listaFiltrada);
 
-        txtBuscar.textProperty().addListener((obs, oldVal, newVal) -> {
+        TextFieldBuscar.textProperty().addListener((obs, oldVal, newVal) -> {
             String filtro = newVal == null ? "" : newVal.toLowerCase().trim();
             listaFiltrada.setPredicate(lavado -> {
                 if (filtro.isEmpty()) return true;
@@ -86,7 +95,7 @@ public class LavanderiaController {
 
     private void cargarDatosIniciales() {
         try {
-            cmbCliente.setItems(FXCollections.observableArrayList(repository.obtenerClientes()));
+            ComboBoxCliente.setItems(FXCollections.observableArrayList(repository.obtenerClientes()));
             listaMaestra.setAll(repository.cargarLavados());
         } catch (SQLException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "Error de Base de Datos",
@@ -96,33 +105,33 @@ public class LavanderiaController {
 
     @FXML
     private void onCambiarTipoServicio() {
-        boolean esPorKilo = "Por Kilo".equals(cmbTipoServicio.getValue());
-        boxPorKilo.setVisible(esPorKilo);
-        boxPorKilo.setManaged(esPorKilo);
-        boxEnSeco.setVisible(!esPorKilo);
-        boxEnSeco.setManaged(!esPorKilo);
+        boolean esPorKilo = "Por Kilo".equals(ComboBoxTipoDeServicio.getValue());
+        VBoxPorKilo.setVisible(esPorKilo);
+        VBoxPorKilo.setManaged(esPorKilo);
+        VBoxEnSeco.setVisible(!esPorKilo);
+        VBoxEnSeco.setManaged(!esPorKilo);
     }
 
     @FXML
     private void abrirDialogoCliente() {
-        txtModalRut.clear();
-        txtModalNombre.clear();
-        txtModalTelefono.clear();
+        TextFieldModalRut.clear();
+        TextFieldModalNombre.clear();
+        TextFieldModalTelefono.clear();
 
         if (modalStage == null) {
             modalStage = new Stage();
             modalStage.setTitle("Nuevo Cliente");
             modalStage.initModality(Modality.APPLICATION_MODAL);
-            modalStage.setScene(new Scene(modalClientePane));
+            modalStage.setScene(new Scene(VBoxModalCliente));
         }
         modalStage.showAndWait();
     }
 
     @FXML
     private void guardarClienteModal() {
-        String rut = txtModalRut.getText().trim();
-        String nombre = txtModalNombre.getText().trim();
-        String telefono = txtModalTelefono.getText().trim();
+        String rut = TextFieldModalRut.getText().trim();
+        String nombre = TextFieldModalNombre.getText().trim();
+        String telefono = TextFieldModalTelefono.getText().trim();
 
         if (rut.isEmpty() || nombre.isEmpty() || telefono.isEmpty()) {
             mostrarAlerta(Alert.AlertType.WARNING, "Campos incompletos", "Todos los campos del cliente son obligatorios.");
@@ -132,8 +141,8 @@ public class LavanderiaController {
         try {
             Cliente nuevo = new Cliente(rut, nombre, telefono);
             repository.registrarCliente(nuevo);
-            cmbCliente.setItems(FXCollections.observableArrayList(repository.obtenerClientes()));
-            cmbCliente.getSelectionModel().select(nuevo);
+            ComboBoxCliente.setItems(FXCollections.observableArrayList(repository.obtenerClientes()));
+            ComboBoxCliente.getSelectionModel().select(nuevo);
             cerrarModalCliente();
             mostrarAlerta(Alert.AlertType.INFORMATION, "Cliente Registrado", "Cliente guardado correctamente.");
         } catch (SQLException e) {
@@ -151,10 +160,10 @@ public class LavanderiaController {
     @FXML
     private void registrarLavado() {
         try {
-            String codigo = txtCodigo.getText().trim();
-            Cliente cliente = cmbCliente.getValue();
-            String descripcion = txtDescripcion.getText().trim();
-            String tipo = cmbTipoServicio.getValue();
+            String codigo = TextFieldCodigo.getText().trim();
+            Cliente cliente = ComboBoxCliente.getValue();
+            String descripcion = TextFieldDescripcion.getText().trim();
+            String tipo = ComboBoxTipoDeServicio.getValue();
 
             if (codigo.isEmpty() || cliente == null || descripcion.isEmpty()) {
                 mostrarAlerta(Alert.AlertType.WARNING, "Campos incompletos", "Complete código, cliente y descripción.");
@@ -163,11 +172,11 @@ public class LavanderiaController {
 
             Lavado nuevoLavado;
             if ("Por Kilo".equals(tipo)) {
-                double kilos = Double.parseDouble(txtKilos.getText().trim());
+                double kilos = Double.parseDouble(TextFieldPeso.getText().trim());
                 nuevoLavado = new LavadoPorKilo(codigo, descripcion, cliente, kilos);
             } else {
-                int prendas = Integer.parseInt(txtPrendas.getText().trim());
-                boolean delicada = chkDelicada.isSelected();
+                int prendas = Integer.parseInt(TextFieldCantidadDePrendas.getText().trim());
+                boolean delicada = CheckBoxPrendaDelicada.isSelected();
                 nuevoLavado = new LavadoEnSeco(codigo, descripcion, cliente, prendas, delicada);
             }
 
@@ -185,14 +194,14 @@ public class LavanderiaController {
 
     @FXML
     private void avanzarEstado() {
-        Lavado seleccionado = tblLavados.getSelectionModel().getSelectedItem();
+        Lavado seleccionado = TableViewLavados.getSelectionModel().getSelectedItem();
         if (seleccionado == null) {
             mostrarAlerta(Alert.AlertType.WARNING, "Selección requerida", "Seleccione un lavado de la tabla.");
             return;
         }
         try {
             String nuevoEstado = repository.avanzarEstado(seleccionado);
-            tblLavados.refresh();
+            TableViewLavados.refresh();
             mostrarAlerta(Alert.AlertType.INFORMATION, "Estado Actualizado", "Nuevo estado: " + nuevoEstado);
         } catch (Exception e) {
             mostrarAlerta(Alert.AlertType.WARNING, "Regla de Negocio", e.getMessage());
@@ -201,7 +210,7 @@ public class LavanderiaController {
 
     @FXML
     private void eliminarLavado() {
-        Lavado seleccionado = tblLavados.getSelectionModel().getSelectedItem();
+        Lavado seleccionado = TableViewLavados.getSelectionModel().getSelectedItem();
         if (seleccionado == null) {
             mostrarAlerta(Alert.AlertType.WARNING, "Selección requerida", "Seleccione un lavado para eliminar.");
             return;
@@ -219,11 +228,11 @@ public class LavanderiaController {
     }
 
     private void limpiarFormulario() {
-        txtCodigo.clear();
-        txtDescripcion.clear();
-        txtKilos.clear();
-        txtPrendas.clear();
-        chkDelicada.setSelected(false);
+        TextFieldCodigo.clear();
+        TextFieldDescripcion.clear();
+        TextFieldPeso.clear();
+        TextFieldCantidadDePrendas.clear();
+        CheckBoxPrendaDelicada.setSelected(false);
     }
 
     private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
@@ -233,5 +242,4 @@ public class LavanderiaController {
         alert.setContentText(mensaje);
         alert.showAndWait();
     }
-
 }
