@@ -9,7 +9,6 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
@@ -21,6 +20,7 @@ import java.util.Optional;
 
 public class LavanderiaController {
 
+    // Controles ventana principal
     @FXML private TextField txtCodigo;
     @FXML private ComboBox<Cliente> cmbCliente;
     @FXML private TextField txtDescripcion;
@@ -39,6 +39,13 @@ public class LavanderiaController {
     @FXML private TableColumn<Lavado, String> colDescripcion;
     @FXML private TableColumn<Lavado, String> colEstado;
     @FXML private TableColumn<Lavado, Number> colTotal;
+
+    // Controles ventana modal de Cliente (definida en lavanderia-view.fxml)
+    @FXML private VBox modalClientePane;
+    @FXML private TextField txtModalRut;
+    @FXML private TextField txtModalNombre;
+    @FXML private TextField txtModalTelefono;
+    private Stage modalStage;
 
     private final LavanderiaRepository repository;
     private final ObservableList<Lavado> listaMaestra = FXCollections.observableArrayList();
@@ -98,24 +105,46 @@ public class LavanderiaController {
 
     @FXML
     private void abrirDialogoCliente() {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/cl/duoc/limpioexpress/view/cliente-dialog.fxml"));
-            Stage dialogStage = new Stage();
-            dialogStage.setTitle("Nuevo Cliente");
-            dialogStage.initModality(Modality.APPLICATION_MODAL);
-            dialogStage.setScene(new Scene(loader.load()));
-            dialogStage.showAndWait();
+        txtModalRut.clear();
+        txtModalNombre.clear();
+        txtModalTelefono.clear();
 
-            ClienteDialogController ctrl = loader.getController();
-            Cliente nuevo = ctrl.getClienteCreado();
-            if (nuevo != null) {
-                repository.registrarCliente(nuevo);
-                cmbCliente.setItems(FXCollections.observableArrayList(repository.obtenerClientes()));
-                cmbCliente.getSelectionModel().select(nuevo);
-                mostrarAlerta(Alert.AlertType.INFORMATION, "Cliente Registrado", "Cliente guardado correctamente.");
-            }
-        } catch (Exception e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error", "No se pudo registrar el cliente: " + e.getMessage());
+        if (modalStage == null) {
+            modalStage = new Stage();
+            modalStage.setTitle("Nuevo Cliente");
+            modalStage.initModality(Modality.APPLICATION_MODAL);
+            modalStage.setScene(new Scene(modalClientePane));
+        }
+        modalStage.showAndWait();
+    }
+
+    @FXML
+    private void guardarClienteModal() {
+        String rut = txtModalRut.getText().trim();
+        String nombre = txtModalNombre.getText().trim();
+        String telefono = txtModalTelefono.getText().trim();
+
+        if (rut.isEmpty() || nombre.isEmpty() || telefono.isEmpty()) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Campos incompletos", "Todos los campos del cliente son obligatorios.");
+            return;
+        }
+
+        try {
+            Cliente nuevo = new Cliente(rut, nombre, telefono);
+            repository.registrarCliente(nuevo);
+            cmbCliente.setItems(FXCollections.observableArrayList(repository.obtenerClientes()));
+            cmbCliente.getSelectionModel().select(nuevo);
+            cerrarModalCliente();
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Cliente Registrado", "Cliente guardado correctamente.");
+        } catch (SQLException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error", "No se pudo guardar el cliente: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void cerrarModalCliente() {
+        if (modalStage != null) {
+            modalStage.close();
         }
     }
 
@@ -204,4 +233,5 @@ public class LavanderiaController {
         alert.setContentText(mensaje);
         alert.showAndWait();
     }
+
 }

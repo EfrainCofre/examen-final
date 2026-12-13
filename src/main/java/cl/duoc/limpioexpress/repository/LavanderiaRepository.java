@@ -33,26 +33,27 @@ public class LavanderiaRepository {
     }
 
     public void registrarLavado(Lavado lavado) throws Exception {
-        // Regla R2: Máximo 3 lavados activos (no entregados) por cliente
+        // Regla R2: Máximo 3 lavados activos por cliente
         int activos = lavadoDAO.contarActivosPorCliente(lavado.getCliente().getRut());
         if (activos >= 3) {
             throw new IllegalStateException(
                     "Regla de negocio R2: El cliente ya tiene 3 lavados activos sin entregar."
             );
         }
+        lavado.setEstado("RECIBIDO");
         lavadoDAO.crear(lavado);
         lavadosEnMemoria.add(lavado);
     }
 
     public String avanzarEstado(Lavado lavado) throws Exception {
-        // Regla R1: Flujo estricto Pendiente -> En Proceso -> Listo -> Entregado
-        String estadoActual = lavado.getEstado();
+        // Regla R1: Flujo estricto RECIBIDO -> LAVANDO -> LISTO -> ENTREGADO
+        String estadoActual = lavado.getEstado().toUpperCase();
         String siguienteEstado = switch (estadoActual) {
-            case "Pendiente" -> "En Proceso";
-            case "En Proceso" -> "Listo";
-            case "Listo" -> "Entregado";
+            case "RECIBIDO", "PENDIENTE" -> "LAVANDO";
+            case "LAVANDO", "EN PROCESO" -> "LISTO";
+            case "LISTO" -> "ENTREGADO";
             default -> throw new IllegalStateException(
-                    "Regla de negocio R1: El lavado ya fue entregado y no admite más cambios de estado."
+                    "Regla de negocio R1: El lavado ya fue ENTREGADO y no admite más cambios."
             );
         };
 

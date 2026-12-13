@@ -4,6 +4,7 @@ import cl.duoc.limpioexpress.model.*;
 import cl.duoc.limpioexpress.utils.Conexion;
 
 import java.sql.*;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,8 +12,8 @@ public class LavadoDAOImpl implements ILavadoDAO {
 
     @Override
     public void guardarClienteSiNoExiste(Cliente cliente) throws SQLException {
-        String sql = "INSERT INTO cliente (rut, nombre, telefono) VALUES (?, ?, ?) " +
-                "ON DUPLICATE KEY UPDATE nombre = VALUES(nombre), telefono = VALUES(telefono)";
+        String sql = "INSERT INTO cliente (rut, nombre_completo, telefono) VALUES (?, ?, ?) " +
+                "ON DUPLICATE KEY UPDATE nombre_completo = VALUES(nombre_completo), telefono = VALUES(telefono)";
         Connection conn = null;
         PreparedStatement ps = null;
         try {
@@ -31,7 +32,7 @@ public class LavadoDAOImpl implements ILavadoDAO {
     @Override
     public List<Cliente> obtenerTodosClientes() throws SQLException {
         List<Cliente> clientes = new ArrayList<>();
-        String sql = "SELECT rut, nombre, telefono FROM cliente ORDER BY nombre";
+        String sql = "SELECT rut, nombre_completo, telefono FROM cliente ORDER BY nombre_completo";
         Connection conn = null;
         PreparedStatement ps = null;
         ResultSet rs = null;
@@ -42,7 +43,7 @@ public class LavadoDAOImpl implements ILavadoDAO {
             while (rs.next()) {
                 clientes.add(new Cliente(
                         rs.getString("rut"),
-                        rs.getString("nombre"),
+                        rs.getString("nombre_completo"),
                         rs.getString("telefono")
                 ));
             }
@@ -58,31 +59,38 @@ public class LavadoDAOImpl implements ILavadoDAO {
     public void crear(Lavado lavado) throws SQLException {
         guardarClienteSiNoExiste(lavado.getCliente());
 
-        String sql = "INSERT INTO lavado (codigo, descripcion, tipo_servicio, cantidad_kilos, " +
-                "cantidad_prendas, es_delicada, estado, total, rut_cliente) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO lavado (codigo, rut_cliente, tipo_lavado, fecha_ingreso, urgente, " +
+                "estado, peso_kg, tipo_secado, cantidad_prendas, tipo_prenda, costo_total) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         Connection conn = null;
         PreparedStatement ps = null;
         try {
             conn = Conexion.getConexion();
             ps = conn.prepareStatement(sql);
             ps.setString(1, lavado.getCodigo());
-            ps.setString(2, lavado.getDescripcion());
-            ps.setString(3, lavado.getTipoServicio());
+            ps.setString(2, lavado.getCliente().getRut());
 
             if (lavado instanceof LavadoPorKilo lpk) {
-                ps.setDouble(4, lpk.getKilos());
-                ps.setNull(5, Types.INTEGER);
-                ps.setNull(6, Types.BOOLEAN);
+                ps.setString(3, "POR_KILO");
+                ps.setDate(4, Date.valueOf(LocalDate.now()));
+                ps.setBoolean(5, false);
+                ps.setString(6, mapearEstadoABD(lavado.getEstado()));
+                ps.setDouble(7, lpk.getKilos());
+                ps.setString(8, lavado.getDescripcion());
+                ps.setNull(9, Types.INTEGER);
+                ps.setNull(10, Types.VARCHAR);
             } else if (lavado instanceof LavadoEnSeco les) {
-                ps.setNull(4, Types.DOUBLE);
-                ps.setInt(5, les.getCantidadPrendas());
-                ps.setBoolean(6, les.isEsDelicada());
+                ps.setString(3, "EN_SECO");
+                ps.setDate(4, Date.valueOf(LocalDate.now()));
+                ps.setBoolean(5, les.isEsDelicada());
+                ps.setString(6, mapearEstadoABD(lavado.getEstado()));
+                ps.setNull(7, Types.DECIMAL);
+                ps.setNull(8, Types.VARCHAR);
+                ps.setInt(9, les.getCantidadPrendas());
+                ps.setString(10, lavado.getDescripcion());
             }
 
-            ps.setString(7, lavado.getEstado());
-            ps.setDouble(8, lavado.calcularTotal());
-            ps.setString(9, lavado.getCliente().getRut());
+            ps.setInt(11, (int) Math.round(lavado.calcularTotal()));
             ps.executeUpdate();
         } finally {
             if (ps != null) ps.close();
@@ -93,7 +101,7 @@ public class LavadoDAOImpl implements ILavadoDAO {
     @Override
     public List<Lavado> obtenerTodos() throws SQLException {
         List<Lavado> lista = new ArrayList<>();
-        String sql = "SELECT l.*, c.nombre, c.telefono FROM lavado l " +
+        String sql = "SELECT l.*, c.nombre_completo, c.telefono FROM lavado l " +
                 "INNER JOIN cliente c ON l.rut_cliente = c.rut ORDER BY l.codigo";
         Connection conn = null;
         PreparedStatement ps = null;
@@ -105,25 +113,27 @@ public class LavadoDAOImpl implements ILavadoDAO {
             while (rs.next()) {
                 Cliente cliente = new Cliente(
                         rs.getString("rut_cliente"),
-                        rs.getString("nombre"),
+                        rs.getString("nombre_completo"),
                         rs.getString("telefono")
                 );
-                String tipo = rs.getString("tipo_servicio");
+                String tipo = rs.getString("tipo_lavado");
                 Lavado lavado;
-                if ("POR_KILO".equalsIgnoreCase(tipo) || "Por Kilo".equalsIgnoreCase(tipo)) {
+                if ("POR_KILO".equalsIgnoreCase(tipo)) {
+                    String desc = rs.getString("tipo_secado");
                     lavado = new LavadoPorKilo(
                             rs.getString("codigo"),
-                            rs.getString("descripcion"),
+                            desc != null ? desc : "Lavado por kilo",
                             cliente,
-                            rs.getDouble("cantidad_kilos")
+                            rs.getDouble("peso_kg")
                     );
                 } else {
+                    String desc = rs.getString("tipo_prenda");
                     lavado = new LavadoEnSeco(
                             rs.getString("codigo"),
-                            rs.getString("descripcion"),
+                            desc != null ? desc : "Lavado en seco",
                             cliente,
                             rs.getInt("cantidad_prendas"),
-                            rs.getBoolean("es_delicada")
+                            rs.getBoolean("urgente")
                     );
                 }
                 lavado.setEstado(rs.getString("estado"));
@@ -145,7 +155,7 @@ public class LavadoDAOImpl implements ILavadoDAO {
         try {
             conn = Conexion.getConexion();
             ps = conn.prepareStatement(sql);
-            ps.setString(1, nuevoEstado);
+            ps.setString(1, mapearEstadoABD(nuevoEstado));
             ps.setString(2, codigo);
             ps.executeUpdate();
         } finally {
@@ -172,7 +182,7 @@ public class LavadoDAOImpl implements ILavadoDAO {
 
     @Override
     public int contarActivosPorCliente(String rutCliente) throws SQLException {
-        String sql = "SELECT COUNT(*) FROM lavado WHERE rut_cliente = ? AND estado <> 'Entregado'";
+        String sql = "SELECT COUNT(*) FROM lavado WHERE rut_cliente = ? AND estado <> 'ENTREGADO'";
         Connection conn = null;
         PreparedStatement ps = null;
         ResultSet rs = null;
@@ -190,5 +200,16 @@ public class LavadoDAOImpl implements ILavadoDAO {
             if (ps != null) ps.close();
             Conexion.cerrarConexion(conn);
         }
+    }
+
+    private String mapearEstadoABD(String estado) {
+        if (estado == null) return "RECIBIDO";
+        return switch (estado.toUpperCase()) {
+            case "PENDIENTE", "RECIBIDO" -> "RECIBIDO";
+            case "EN PROCESO", "LAVANDO" -> "LAVANDO";
+            case "LISTO" -> "LISTO";
+            case "ENTREGADO" -> "ENTREGADO";
+            default -> "RECIBIDO";
+        };
     }
 }
