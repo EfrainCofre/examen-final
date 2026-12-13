@@ -9,26 +9,26 @@
             prefWidth="980.0" prefHeight="620.0" style="-fx-background-color: #f4f6f9;">
 
     <fx:define>
-        <VBox fx:id="modalClientePane" spacing="12.0" prefWidth="350.0" style="-fx-background-color: white;">
+        <VBox fx:id="VBoxModalCliente" spacing="12.0" prefWidth="350.0" style="-fx-background-color: white;">
             <padding>
                 <Insets top="20" right="20" bottom="20" left="20"/>
             </padding>
 
-            <Label text="Registrar Nuevo Cliente" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1e3a5f;"/>
+            <Label fx:id="LabelRegistrarNuevoCliente" text="Registrar Nuevo Cliente" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1e3a5f;"/>
             <Separator/>
 
             <Label text="RUT (ej. 12.345.678-9):"/>
-            <TextField fx:id="txtModalRut" promptText="12.345.678-9"/>
+            <TextField fx:id="TextFieldModalRut" promptText="12.345.678-9"/>
 
             <Label text="Nombre Completo:"/>
-            <TextField fx:id="txtModalNombre" promptText="Juan Pérez"/>
+            <TextField fx:id="TextFieldModalNombre" promptText="Juan Pérez"/>
 
             <Label text="Teléfono:"/>
-            <TextField fx:id="txtModalTelefono" promptText="+56912345678"/>
+            <TextField fx:id="TextFieldModalTelefono" promptText="+56912345678"/>
 
             <HBox spacing="10.0" alignment="CENTER_RIGHT">
-                <Button text="Cancelar" onAction="#cerrarModalCliente"/>
-                <Button text="Guardar Cliente" onAction="#guardarClienteModal"
+                <Button fx:id="ButtonCancelarModal" text="Cancelar" onAction="#cerrarModalCliente"/>
+                <Button fx:id="ButtonGuardarClienteModal" text="Guardar Cliente" onAction="#guardarClienteModal"
                         style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold;"/>
             </HBox>
         </VBox>
@@ -36,10 +36,10 @@
 
     <top>
         <HBox alignment="CENTER_LEFT" spacing="15.0" style="-fx-background-color: #1e3a5f; -fx-padding: 15 20;">
-            <Label text="LimpioExpress - Gestión de Lavandería"
+            <Label fx:id="LabelLimpioExpressGestionDeLavanderia" text="LimpioExpress - Gestión de Lavandería"
                    style="-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold;"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button text="+ Nuevo Cliente" onAction="#abrirDialogoCliente"
+            <Button fx:id="ButtonNuevoCliente" text="+ Nuevo Cliente" onAction="#abrirDialogoCliente"
                     style="-fx-background-color: #2e86de; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"/>
         </HBox>
     </top>
@@ -50,35 +50,35 @@
                 <Insets top="15" right="15" bottom="15" left="15"/>
             </padding>
 
-            <Label text="Nueva Orden de Lavado" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1e3a5f;"/>
+            <Label fx:id="LabelNuevaOrdenDeLavado" text="Nueva Orden de Lavado" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1e3a5f;"/>
             <Separator/>
 
             <Label text="Código (ej. LAV-003):"/>
-            <TextField fx:id="txtCodigo" promptText="LAV-003"/>
+            <TextField fx:id="TextFieldCodigo" promptText="LAV-003"/>
 
             <Label text="Cliente:"/>
-            <ComboBox fx:id="cmbCliente" prefWidth="280.0" promptText="Seleccione cliente..."/>
+            <ComboBox fx:id="ComboBoxCliente" prefWidth="280.0" promptText="Seleccione cliente..."/>
 
             <Label text="Descripción prendas:"/>
-            <TextField fx:id="txtDescripcion" promptText="Ej. Edredón 2 plazas"/>
+            <TextField fx:id="TextFieldDescripcion" promptText="Ej. Edredón 2 plazas"/>
 
             <Label text="Tipo de Servicio:"/>
-            <ComboBox fx:id="cmbTipoServicio" prefWidth="280.0" onAction="#onCambiarTipoServicio"/>
+            <ComboBox fx:id="ComboBoxTipoDeServicio" prefWidth="280.0" onAction="#onCambiarTipoServicio"/>
 
-            <VBox fx:id="boxPorKilo" spacing="5.0">
+            <VBox fx:id="VBoxPorKilo" spacing="5.0">
                 <Label text="Peso (Kg):"/>
-                <TextField fx:id="txtKilos" promptText="Ej. 4.5"/>
+                <TextField fx:id="TextFieldPeso" promptText="Ej. 4.5"/>
             </VBox>
 
-            <VBox fx:id="boxEnSeco" spacing="6.0" visible="false" managed="false">
+            <VBox fx:id="VBoxEnSeco" spacing="6.0" visible="false" managed="false">
                 <Label text="Cantidad de prendas:"/>
-                <TextField fx:id="txtPrendas" promptText="Ej. 2"/>
-                <CheckBox fx:id="chkDelicada" text="Prenda delicada (+recargo)"/>
+                <TextField fx:id="TextFieldCantidadDePrendas" promptText="Ej. 2"/>
+                <CheckBox fx:id="CheckBoxPrendaDelicada" text="Prenda delicada (+recargo)"/>
             </VBox>
 
             <Region VBox.vgrow="ALWAYS"/>
 
-            <Button text="Registrar Lavado" onAction="#registrarLavado" maxWidth="Infinity"
+            <Button fx:id="ButtonRegistrarLavado" text="Registrar Lavado" onAction="#registrarLavado" maxWidth="Infinity"
                     style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10; -fx-cursor: hand;"/>
         </VBox>
     </left>
@@ -91,24 +91,24 @@
 
             <HBox spacing="10.0" alignment="CENTER_LEFT">
                 <Label text="Buscar:" style="-fx-font-weight: bold;"/>
-                <TextField fx:id="txtBuscar" promptText="Filtrar por código, cliente o estado..." HBox.hgrow="ALWAYS"/>
+                <TextField fx:id="TextFieldBuscar" promptText="Filtrar por código, cliente o estado..." HBox.hgrow="ALWAYS"/>
             </HBox>
 
-            <TableView fx:id="tblLavados" VBox.vgrow="ALWAYS">
+            <TableView fx:id="TableViewLavados" VBox.vgrow="ALWAYS">
                 <columns>
-                    <TableColumn fx:id="colCodigo" text="Código" prefWidth="85.0"/>
-                    <TableColumn fx:id="colCliente" text="Cliente" prefWidth="155.0"/>
-                    <TableColumn fx:id="colTipo" text="Servicio" prefWidth="105.0"/>
-                    <TableColumn fx:id="colDescripcion" text="Descripción" prefWidth="165.0"/>
-                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="105.0"/>
-                    <TableColumn fx:id="colTotal" text="Total ($)" prefWidth="95.0"/>
+                    <TableColumn fx:id="TableColumnCodigo" text="Código" prefWidth="85.0"/>
+                    <TableColumn fx:id="TableColumnCliente" text="Cliente" prefWidth="155.0"/>
+                    <TableColumn fx:id="TableColumnServicio" text="Servicio" prefWidth="105.0"/>
+                    <TableColumn fx:id="TableColumnDescripcion" text="Descripción" prefWidth="165.0"/>
+                    <TableColumn fx:id="TableColumnEstado" text="Estado" prefWidth="105.0"/>
+                    <TableColumn fx:id="TableColumnTotal" text="Total ($)" prefWidth="95.0"/>
                 </columns>
             </TableView>
 
             <HBox spacing="10.0" alignment="CENTER_RIGHT">
-                <Button text="Avanzar Estado (R1)" onAction="#avanzarEstado"
+                <Button fx:id="ButtonAvanzarEstado" text="Avanzar Estado (R1)" onAction="#avanzarEstado"
                         style="-fx-background-color: #f39c12; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"/>
-                <Button text="Eliminar Seleccionado" onAction="#eliminarLavado"
+                <Button fx:id="ButtonEliminarSeleccionado" text="Eliminar Seleccionado" onAction="#eliminarLavado"
                         style="-fx-background-color: #c0392b; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"/>
             </HBox>
         </VBox>
